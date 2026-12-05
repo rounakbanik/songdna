@@ -1,0 +1,180 @@
+<section id="songdna-audio-basics" aria-label="Explore samples, amplitude, and audio channels">
+  <style>
+    #songdna-audio-basics { display: grid; gap: calc(var(--font-size-base) * 1); }
+    #songdna-audio-basics .audio-title { padding-inline-end: 92px; }
+    #songdna-audio-basics .audio-plot { display: block; width: 100%; overflow: visible; }
+    #songdna-audio-basics .audio-plot text { fill: var(--foreground); font-family: inherit; font-weight: 400; }
+    #songdna-audio-basics .audio-plot .tick { fill: var(--muted-foreground); }
+    #songdna-audio-basics .audio-plot .grid { stroke: var(--border); stroke-width: 1; }
+    #songdna-audio-basics .audio-plot .reference { fill: none; stroke: var(--muted-foreground); stroke-width: 1.5; opacity: .65; }
+    #songdna-audio-basics .audio-plot .left-sample { fill: var(--viz-series-1); }
+    #songdna-audio-basics .audio-plot .right-sample { fill: var(--viz-series-2); }
+  </style>
+  <h3 class="audio-title">Samples, amplitude, and channels</h3>
+  <div class="viz-controls">
+    <label class="form-label" for="songdna-sample-rate">Samples per second: <output id="songdna-sample-value" class="tabular-nums">16</output>
+      <input class="form-range" id="songdna-sample-rate" type="range" min="8" max="48" step="4" value="16">
+    </label>
+    <label class="form-label" for="songdna-amplitude">Relative amplitude: <output id="songdna-amplitude-value" class="tabular-nums">0.60</output>
+      <input class="form-range" id="songdna-amplitude" type="range" min="0.1" max="1" step="0.05" value="0.6">
+    </label>
+    <label class="form-label" for="songdna-channels">Channels
+      <select class="form-select" id="songdna-channels">
+        <option value="2">Stereo: left and right</option>
+        <option value="1">Mono: average of left and right</option>
+      </select>
+    </label>
+  </div>
+  <div class="viz-row text-small text-muted"><span>Illustrative wave: 2 cycles/s</span><span>Curve = waveform; dots = samples</span></div>
+  <svg class="audio-plot" role="img" aria-labelledby="songdna-audio-svg-title songdna-audio-svg-desc"></svg>
+  <div id="songdna-audio-count" class="text-small tabular-nums" aria-live="polite"></div>
+</section>
+<script>
+(() => {
+  const root = document.getElementById('songdna-audio-basics');
+  const svg = root.querySelector('svg');
+  const rateInput = root.querySelector('#songdna-sample-rate');
+  const amplitudeInput = root.querySelector('#songdna-amplitude');
+  const channelInput = root.querySelector('#songdna-channels');
+  const rateValue = root.querySelector('#songdna-sample-value');
+  const amplitudeValue = root.querySelector('#songdna-amplitude-value');
+  const countLabel = root.querySelector('#songdna-audio-count');
+  const ns = 'http://www.w3.org/2000/svg';
+  let state = { rate: 16, amplitude: 0.6, channels: 2 };
+  let displayedAmplitude = state.amplitude;
+  let animation = 0;
+
+  function validState(candidate) {
+    return candidate && candidate.version === 1 &&
+      Number.isInteger(candidate.rate) && candidate.rate >= 8 && candidate.rate <= 48 && candidate.rate % 4 === 0 &&
+      Number.isFinite(candidate.amplitude) && candidate.amplitude >= 0.1 && candidate.amplitude <= 1 &&
+      (candidate.channels === 1 || candidate.channels === 2);
+  }
+
+  function restore(snapshot) {
+    const candidate = snapshot && snapshot.modelContent && snapshot.modelContent.audioBasics;
+    if (!validState(candidate)) return false;
+    state = { rate: candidate.rate, amplitude: candidate.amplitude, channels: candidate.channels };
+    return true;
+  }
+
+  function node(tag, attributes, text) {
+    const element = document.createElementNS(ns, tag);
+    Object.entries(attributes || {}).forEach(([key, value]) => element.setAttribute(key, String(value)));
+    if (text !== undefined) element.textContent = text;
+    svg.appendChild(element);
+    return element;
+  }
+
+  function signal(time, amplitude, channel) {
+    const left = amplitude * Math.sin(4 * Math.PI * time);
+    const right = 0.75 * amplitude * Math.sin(4 * Math.PI * time + Math.PI / 3);
+    return channel === 'mono' ? (left + right) / 2 : channel === 'left' ? left : right;
+  }
+
+  function draw(amplitude) {
+    if (!root.isConnected) return;
+    const width = Math.max(280, root.clientWidth);
+    const panels = state.channels === 2 ? ['left', 'right'] : ['mono'];
+    const panelHeight = 174;
+    const height = panels.length * panelHeight + 30;
+    const x0 = 58;
+    const x1 = width - 18;
+    const x = time => x0 + time * (x1 - x0);
+    svg.replaceChildren();
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    svg.setAttribute('height', height);
+    node('title', { id: 'songdna-audio-svg-title' }, 'One second of an illustrative waveform, with evenly spaced sample measurements.');
+    node('desc', { id: 'songdna-audio-svg-desc' }, state.rate + ' samples per second per channel; ' + state.channels + ' channel(s); amplitude scale ' + state.amplitude.toFixed(2) + '. The illustrative frequency is fixed at two cycles per second.');
+    panels.forEach((channel, panelIndex) => {
+      const offset = panelIndex * panelHeight;
+      const center = offset + 91;
+      const y = value => center - value * 53;
+      const label = channel === 'mono' ? 'Mono: left/right average' : channel === 'left' ? 'Left channel' : 'Right channel';
+      node('text', { x: x0, y: offset + 18 }, label);
+      [-1, 0, 1].forEach(value => {
+        node('line', { x1: x0, x2: x1, y1: y(value), y2: y(value), class: 'grid' });
+        node('text', { x: x0 - 9, y: y(value) + 4, 'text-anchor': 'end', class: 'tick text-small' }, value > 0 ? '+1' : String(value));
+      });
+      node('text', { x: 12, y: center, transform: 'rotate(-90 12 ' + center + ')', 'text-anchor': 'middle', class: 'tick text-small' }, 'Amplitude');
+      const ticks = width < 450 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
+      ticks.forEach(time => {
+        node('text', { x: x(time), y: offset + 164, 'text-anchor': time === 0 ? 'start' : time === 1 ? 'end' : 'middle', class: 'tick text-small' }, String(time));
+      });
+      let path = '';
+      for (let index = 0; index <= 300; index++) {
+        const time = index / 300;
+        path += (index === 0 ? 'M' : 'L') + x(time).toFixed(2) + ',' + y(signal(time, amplitude, channel)).toFixed(2);
+      }
+      node('path', { d: path, class: 'reference' });
+      for (let index = 0; index < state.rate; index++) {
+        const time = index / state.rate;
+        const value = signal(time, amplitude, channel);
+        node('circle', {
+          cx: x(time), cy: y(value), r: 3.5,
+          class: channel === 'right' ? 'right-sample' : 'left-sample',
+          'data-tooltip': time.toFixed(3) + ' seconds; amplitude ' + value.toFixed(3)
+        });
+      }
+    });
+    node('text', { x: (x0 + x1) / 2, y: height - 6, 'text-anchor': 'middle', class: 'tick text-small' }, 'Time (seconds)');
+  }
+
+  function readouts() {
+    rateInput.value = String(state.rate);
+    amplitudeInput.value = String(state.amplitude);
+    channelInput.value = String(state.channels);
+    rateValue.textContent = String(state.rate);
+    amplitudeValue.textContent = state.amplitude.toFixed(2);
+    countLabel.textContent = '1 second · ' + state.rate + ' samples per channel · ' + (state.rate * state.channels) + ' stored values';
+  }
+
+  function save() {
+    if (window.openai && window.openai.setWidgetState) {
+      window.openai.setWidgetState({
+        modelContent: { audioBasics: { version: 1, rate: state.rate, amplitude: state.amplitude, channels: state.channels } },
+        privateContent: null
+      }).catch(() => {});
+    }
+  }
+
+  function update() {
+    cancelAnimationFrame(animation);
+    state = { rate: Number(rateInput.value), amplitude: Number(amplitudeInput.value), channels: Number(channelInput.value) };
+    readouts();
+    save();
+    const from = displayedAmplitude;
+    const start = performance.now();
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160;
+    function frame(now) {
+      const progress = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
+      displayedAmplitude = from + (state.amplitude - from) * (1 - Math.pow(1 - progress, 3));
+      draw(displayedAmplitude);
+      if (progress < 1) animation = requestAnimationFrame(frame);
+    }
+    animation = requestAnimationFrame(frame);
+  }
+
+  restore(window.openai && window.openai.widgetState);
+  displayedAmplitude = state.amplitude;
+  readouts();
+  draw(displayedAmplitude);
+  rateInput.addEventListener('input', update);
+  amplitudeInput.addEventListener('input', update);
+  channelInput.addEventListener('change', update);
+  window.addEventListener('openai:set_globals', event => {
+    const snapshot = event.detail && event.detail.globals && event.detail.globals.widgetState;
+    if (restore(snapshot)) {
+      cancelAnimationFrame(animation);
+      displayedAmplitude = state.amplitude;
+      readouts();
+      draw(displayedAmplitude);
+    }
+  });
+  const observer = new ResizeObserver(() => {
+    if (root.isConnected) draw(displayedAmplitude);
+    else observer.disconnect();
+  });
+  observer.observe(root);
+})();
+</script>
