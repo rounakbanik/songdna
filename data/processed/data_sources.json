@@ -1,0 +1,48 @@
+{
+  "snapshot_created_at_utc": "2026-12-05T22:08:10.416891+00:00",
+  "nhs2_record": "https://zenodo.org/records/15725182",
+  "nhs2_version": 5,
+  "ccmsim_revision": "eff8ab428dd12f1973548d657928b5211dd290bb",
+  "files": [
+    {
+      "path": "data/raw/nhs2/NHS2-metadata.csv",
+      "url": "https://zenodo.org/records/15725182/files/NHS2-metadata.csv?download=1",
+      "sha256": "620b9f02ea918017fe393d2b370d54fb89161e9b823c938bd1451000518da411"
+    },
+    {
+      "path": "data/raw/nhs2/NHS2-songs.zip",
+      "url": "https://zenodo.org/records/15725182/files/NHS2-songs.zip?download=1",
+      "sha256": "fe3bf06f59054a7bbbf1360702afad4e31252388d71803744a1e09b348c2bdcc"
+    },
+    {
+      "path": "data/raw/ccmsim/human_similarity.csv",
+      "url": "https://raw.githubusercontent.com/pxaris/CCMSim/eff8ab428dd12f1973548d657928b5211dd290bb/data/annotations/human_similarity.csv",
+      "sha256": "a357943c12fb94a657fd8e8f2803fe62bc7de08067cef144343621d35e836314"
+    },
+    {
+      "path": "data/raw/ccmsim/combined_similarities.csv",
+      "url": "https://raw.githubusercontent.com/pxaris/CCMSim/eff8ab428dd12f1973548d657928b5211dd290bb/data/combined_similarities.csv",
+      "sha256": "70d182588a1e5d464654b45b102563662fb472e2751d4ee67dd96961116733f1"
+    },
+    {
+      "path": "data/raw/ccmsim/audio_annotations_mapping.csv",
+      "url": "https://raw.githubusercontent.com/pxaris/CCMSim/eff8ab428dd12f1973548d657928b5211dd290bb/data/annotations/audio_annotations_mapping.csv",
+      "sha256": "d95e98b63ebb252587130a0c91cb86e7d9b5dc272eb64a3b7e2aad9fcfa999dc"
+    },
+    {
+      "path": "data/raw/ccmsim/README.md",
+      "url": "https://raw.githubusercontent.com/pxaris/CCMSim/eff8ab428dd12f1973548d657928b5211dd290bb/README.md",
+      "sha256": "746dd0975a00b897328c4421a04678f5a59d6210e5d740c35e4e3430f48a395f"
+    },
+    {
+      "path": "data/raw/ccmsim/LICENSE-DATA",
+      "url": "https://raw.githubusercontent.com/pxaris/CCMSim/eff8ab428dd12f1973548d657928b5211dd290bb/LICENSE-DATA",
+      "sha256": "b9fee543339824d467b04823b54779444154bdd00f85f8860d0b70ab083e51d3"
+    },
+    {
+      "path": "data/raw/ccmsim/CITATION.cff",
+      "url": "https://raw.githubusercontent.com/pxaris/CCMSim/eff8ab428dd12f1973548d657928b5211dd290bb/CITATION.cff",
+      "sha256": "9213c0e720e1f0a740eb5b71d23a835c70722ee78629f21204109c8847101845"
+    }
+  ]
+}

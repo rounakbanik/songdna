@@ -1,0 +1,21 @@
+song,type,region,glottocode,track_id,filename,audio_path,audio_sha256
+NHS2-UWXD,Love,Amazon and Orinoco,waya1269,NHS2-UWXD,NHS2-UWXD.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-UWXD.mp3,f9d1e3eb62d6a519fe0b95d9ff16157bfd4fed8c457dd6181da0b774c7c99010
+NHS2-U13X,Love,Arctic and Subarctic,chip1241,NHS2-U13X,NHS2-U13X.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-U13X.mp3,7267ad07dc195a7990b200af37c7bfbf19f71e63829780a3352e3db8ae30713a
+NHS2-EOE6,Dance,Australia,worr1237,NHS2-EOE6,NHS2-EOE6.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-EOE6.mp3,7c527c8f7cb5fea529ab85afd3846a190b4e6b8236ef431ad8a438900cf7233a
+NHS2-LY5K,Story,British Isles,ulst1241,NHS2-LY5K,NHS2-LY5K.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-LY5K.mp3,bf12b1f9cfdde56c5586d0830971013f5d44d9672c2371b98764441963f54f5f
+NHS2-F1GZ,Work,Caribbean,anti1245,NHS2-F1GZ,NHS2-F1GZ.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-F1GZ.mp3,176650f60068e3e8561b7547c0ed2a69552c6195dc980ea5479fd0b3d90458de
+NHS2-WVCH,Work,Caucasus,nucl1302,NHS2-WVCH,NHS2-WVCH.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-WVCH.mp3,d70baddd56b937ddfc1576f4648e8c67557f21433dfd645f28733efdd27c85d5
+NHS2-06LY,Work,Central Africa,wuzl1236,NHS2-06LY,NHS2-06LY.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-06LY.mp3,9e01b2bac579d022eecc5aa4dfdcaab6fc720880e46735863cccc0e8c8d51e73
+NHS2-7J2N,Praise,Central America,stan1288,NHS2-7J2N,NHS2-7J2N.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-7J2N.mp3,0cb65d3c91e377328cd51638c68e52d0a834f267e4d1dc4ba75110ebc6c05898
+NHS2-6U9V,Dance,Central Andes,coca1259,NHS2-6U9V,NHS2-6U9V.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-6U9V.mp3,189d94a7fb799ef86e3f95376b69498eeb95763c568a9e062a183e3c85e53065
+NHS2-M00Z,Praise,Central Asia,shug1248,NHS2-M00Z,NHS2-M00Z.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-M00Z.mp3,922b0cb8875eba5b8d653587340a9f087eb68a817751736c0fef24aefbff036f
+NHS2-XYGX,Lullaby,Central Europe,czec1258,NHS2-XYGX,NHS2-XYGX.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-XYGX.mp3,9e24311ba3cf89ce04e8af420b9a18b08ca2c34145696207dc425949fe63b1ab
+NHS2-5W5A,Procession,Central Mexico,huic1243,NHS2-5W5A,NHS2-5W5A.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-5W5A.mp3,8dadaf985b037c4e82fdceb42039b65fb4af81751a6e190adebdc4dc48174230
+NHS2-FLYQ,Mourning,East Asia,nort2935,NHS2-FLYQ,NHS2-FLYQ.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-FLYQ.mp3,503cfeb4f26a24e64af8147dbefab009fd1f56bc395a1f93c181fe31621fade5
+NHS2-C07W,Love,Eastern Africa,amha1245,NHS2-C07W,NHS2-C07W.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-C07W.mp3,d9fd39398a3221e78f17136de73f635d96502bacd07f29a6b17aa0f7cf072f3c
+NHS2-UH4B,Love,Eastern Europe,udmu1245,NHS2-UH4B,NHS2-UH4B.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-UH4B.mp3,ea6547a51f9cbeb1e07d82bc7fa087c04ccb40a6b28860d0330d194adc7afe06
+NHS2-K4KT,Story,Eastern South America,kuik1246,NHS2-K4KT,NHS2-K4KT.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-K4KT.mp3,83b7662701c9aad73c7cfd66daf3154f8a386ea30e8bab3b49a381ed344ead7f
+NHS2-12A9,Dance,Eastern Woodlands,onon1246,NHS2-12A9,NHS2-12A9.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-12A9.mp3,bc0eb16a9c440b06023931976cfc8224e62d880dc8167d83330f37d9ecd5454f
+NHS2-MLGC,Play,Maya Area,stan1288,NHS2-MLGC,NHS2-MLGC.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-MLGC.mp3,1c513dfd69106096adc3a9430bd6d6ede3303523fd50ffa3af46159ccc452528
+NHS2-2BT6,Dance,Melanesia,loya1239,NHS2-2BT6,NHS2-2BT6.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-2BT6.mp3,be4908b68bff3e1f12f3a63ee6e4a52ff040355621e2323c55662f4f0fa2ab8e
+NHS2-ZO18,Mourning,Micronesia,pala1344,NHS2-ZO18,NHS2-ZO18.mp3,data/raw/nhs2/audio/corpus_faded_final/NHS2-ZO18.mp3,5c1d530818be1c27440d42e3f38579eee2f7eb85bc254bee844cccec3a8f8b27
