@@ -1,0 +1,65 @@
+{
+  "status": "passed_basic_behavior_checks",
+  "model_id": "laion/larger_clap_general",
+  "model_revision": "ada0c23a36c4e8582805bb38fec3905903f18b41",
+  "clap_id": "342f5f2ba8b7",
+  "device": "mps",
+  "query_track_id": "NHS2-UWXD",
+  "control_seed": 507,
+  "controls": {
+    "query_half_volume": 0.9690361618995667,
+    "silence": 0.21779651939868927,
+    "tone_440_hz": 0.3022124469280243,
+    "white_noise": 0.1605883240699768
+  },
+  "corpus_pairwise_cosines": {
+    "minimum": 0.06649023294448853,
+    "median": 0.4994356632232666,
+    "maximum": 0.9282879829406738
+  },
+  "replaced_checkpoint": {
+    "model_id": "laion/larger_clap_music",
+    "model_revision": "a0b4534a14f58e20944452dff00a22a06ce629d1",
+    "clap_id": "c107619d3ac1"
+  },
+  "limitations": [
+    "Behavior checks test basic discrimination, not listener agreement.",
+    "Recommendation quality needs fresh listening and broader evaluation.",
+    "The demonstration uses CLAP General: music, speech, and general audio.",
+    "Published CCMSim model scores are a separate experiment."
+  ],
+  "independent_verification": {
+    "executed_code_cells": 18,
+    "checked_cached_tracks": 200,
+    "checked_ranking_cases": 1200,
+    "max_cosine_recomputation_error": 6.363875082460169e-07,
+    "cpu_spot_checks": {
+      "real_recordings_checked": [
+        {
+          "track_id": "NHS2-UWXD",
+          "maximum_coordinate_difference": 2.6402994990348816e-07,
+          "cosine_cpu_vs_saved": 0.9999999999985751
+        },
+        {
+          "track_id": "NHS2-J69Y",
+          "maximum_coordinate_difference": 1.9185245037078857e-07,
+          "cosine_cpu_vs_saved": 0.9999999999991027
+        },
+        {
+          "track_id": "NHS2-QIQS",
+          "maximum_coordinate_difference": 2.5331974029541016e-07,
+          "cosine_cpu_vs_saved": 0.9999999999983908
+        },
+        {
+          "track_id": "NHS2-4IIR",
+          "maximum_coordinate_difference": 2.2351741790771484e-07,
+          "cosine_cpu_vs_saved": 0.9999999999987217
+        }
+      ],
+      "control_embeddings_checked": 5,
+      "maximum_control_coordinate_difference": 2.6402994990348816e-07
+    },
+    "saved_plot_outputs": 1,
+    "saved_audio_players": 4
+  }
+}

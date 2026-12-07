@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "songdna",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-12-06",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "songdna-ratings",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

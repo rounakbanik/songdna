@@ -1,0 +1,85 @@
+{
+  "checked_at_utc": "2026-12-06T03:21:32.255441+00:00",
+  "collections": [
+    {
+      "collection": "arabandalusian",
+      "rated_recordings": 52,
+      "retrieved_recordings": 50,
+      "status": "50 original MP3s downloaded from publisher-linked Internet Archive items and verified by published MD5 and size. Two entries have no direct archive link; the open 8.9 GB Zenodo archive remains an unattempted fallback."
+    },
+    {
+      "collection": "carnatic",
+      "rated_recordings": 52,
+      "retrieved_recordings": 7,
+      "status": "Seven exact recording IDs found in the open Saraga release; archive metadata MBIDs and MD5s verified before downloading. General Dunya corpus audio requires research access."
+    },
+    {
+      "collection": "corpusCOFLA",
+      "rated_recordings": 51,
+      "retrieved_recordings": 0,
+      "status": "The source Zenodo record restricts audio files and requires a research access request."
+    },
+    {
+      "collection": "fma",
+      "rated_recordings": 51,
+      "retrieved_recordings": 51,
+      "status": "All rated recordings downloaded from the public archive and verified by ZIP CRC and size."
+    },
+    {
+      "collection": "hindustani",
+      "rated_recordings": 52,
+      "retrieved_recordings": 4,
+      "status": "Four exact recording IDs found in the open Saraga release; archive metadata MBIDs and MD5s verified before downloading. General Dunya corpus audio requires research access."
+    },
+    {
+      "collection": "jingju",
+      "rated_recordings": 51,
+      "retrieved_recordings": 0,
+      "status": "Dunya lists general corpus audio as restricted. Open a cappella datasets are different recordings and were not substituted for the rated performances."
+    },
+    {
+      "collection": "lyra",
+      "rated_recordings": 51,
+      "retrieved_recordings": 37,
+      "status": "37 exact rated 20-second intervals retrieved using publisher YouTube IDs and timestamp offsets. YouTube reported the other 14 unavailable."
+    },
+    {
+      "collection": "magnatagatune",
+      "rated_recordings": 51,
+      "retrieved_recordings": 51,
+      "status": "All rated recordings downloaded from the public archive and verified by ZIP CRC and size."
+    },
+    {
+      "collection": "makam",
+      "rated_recordings": 52,
+      "retrieved_recordings": 0,
+      "status": "Dunya lists the general audio collection as restricted. Inspected the open composition-identification archive: zero audio files, so it is not an audio substitute."
+    }
+  ],
+  "rated_recording_ids": 463,
+  "retrieved_recording_ids": 200,
+  "retrieved_bytes": 3791139045,
+  "available_rated_pairs": 197,
+  "available_cross_collection_pairs": 156,
+  "rating_query_coverage": [
+    {
+      "scope": "all",
+      "queries_with_any_rated_candidate": 164,
+      "queries_with_at_least_5_rated_candidates": 14
+    },
+    {
+      "scope": "cross_collection",
+      "queries_with_any_rated_candidate": 148,
+      "queries_with_at_least_5_rated_candidates": 8
+    },
+    {
+      "scope": "same_collection",
+      "queries_with_any_rated_candidate": 68,
+      "queries_with_at_least_5_rated_candidates": 0
+    }
+  ],
+  "sha256_and_duration_checks": "All 200 files passed independent read-back checks.",
+  "lyra_cropping_note": "Lyra files already contain the rated interval; processing_start_second is zero. Other source files must be cropped using processing_start_second.",
+  "model_extraction_status": "Not started on these benchmark recordings.",
+  "caveat": "This is an availability-selected subset of CCMSim, not full benchmark coverage."
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d0c">
+  <meta name="description" content="Discover musical resemblance across the world. Listen to short NHS2 recordings and contribute your similarity ratings.">
+  <title>SongDNA — A familiar sound, somewhere new.</title>
+  <link rel="icon" href="/media/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to the songs</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="SongDNA home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12v8m7-15v22m8-17v12m7-8v4"/></svg>
+      <span>song<span class="brand-dna">dna</span></span>
+    </a>
+    <div class="header-right"><span id="collection-count" class="collection-count">Music across the world</span><button class="text-button" id="about-button">About</button></div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">LISTEN BEYOND BORDERS</p>
+      <h1 id="page-title">A familiar sound, <span>somewhere new.</span></h1>
+      <p>Listen to a song. Explore its closest matches. Tell us what you hear.</p>
+    </section>
+
+    <section class="toolbar" aria-label="Choose your music">
+      <div class="song-tools">
+        <button id="choose-song" class="search-button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Choose a song</span><kbd>/</kbd></button>
+        <button id="shuffle" class="quiet-button shuffle-button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 4-3 6-6s4-6 6-6h3m-3-3 3 3-3 3"/></svg><span>Surprise me</span></button>
+      </div>
+      <div class="method-tools">
+        <div class="model-field"><label for="model">Model</label><select id="model" disabled><option value="hybrid" selected>Hybrid</option></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></div>
+        <label class="switch-label"><input type="checkbox" id="cross-region" checked disabled><span class="switch" aria-hidden="true"></span><span>Different regions</span></label>
+      </div>
+    </section>
+
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div id="workspace" class="workspace" tabindex="-1" aria-busy="true">
+      <section class="listening-panel" aria-label="Listen and compare">
+        <div id="query-slot" class="query-slot"><div class="loading-card"><span class="loading-line"></span><p>Loading the collection…</p></div></div>
+        <div class="matches-heading"><h2>Three similar sounds</h2><span id="rated-count" aria-live="polite">Listen, then rate</span></div>
+        <div id="matches" class="matches"></div>
+      </section>
+
+      <section class="map-panel" aria-labelledby="map-title">
+        <div class="map-heading"><div><p class="eyebrow">THE WORLD BETWEEN THEM</p><h2 id="map-title">Follow the sound.</h2></div><svg class="globe-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></div>
+        <div id="world-map" class="world-map">
+          <svg id="map-svg" viewBox="0 0 1000 500" role="group" aria-label="Interactive world map. Use the zoom buttons, or drag to move the map." tabindex="0"></svg>
+          <div class="map-controls" aria-label="Map controls"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="reset-map" aria-label="Reset map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg></button></div>
+          <div id="map-tooltip" class="map-tooltip" role="status" hidden></div>
+        </div>
+        <div class="map-legend"><span><i class="legend-query"></i>Your song</span><span><i class="legend-match"></i>Similar songs</span><span class="map-hint">Drag to explore</span></div>
+        <p class="map-disclaimer">Approximate regions, based on NHS2 labels.</p>
+        <div id="map-selection" class="map-selection"><span class="selection-label">YOUR SONG</span><strong>Choose a song to begin</strong><span></span></div>
+      </section>
+    </div>
+
+    <footer class="site-footer"><p>Your ears make a difference. <span>Ratings contribute to an open research dataset.</span></p><button class="text-button" id="privacy-button">How your ratings are used</button></footer>
+  </main>
+
+  <dialog id="song-dialog" class="song-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">THE NHS2 COLLECTION</p><h2>Find your starting point.</h2></div><button class="icon-button close-dialog" aria-label="Close song browser">×</button></div>
+    <label class="dialog-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="song-search" type="search" placeholder="Search by song ID, region, or context" autocomplete="off" aria-label="Search songs"></label>
+    <div id="search-count" class="search-count" aria-live="polite"></div>
+    <div id="song-results" class="song-results" role="list" aria-label="Songs"></div>
+  </dialog>
+
+  <dialog id="about-dialog" class="about-dialog">
+    <div class="dialog-heading"><h2>A small listen. A bigger picture.</h2><button class="icon-button close-dialog" aria-label="Close about">×</button></div>
+    <p>SongDNA explores musical resemblance across cultures. Choose a recording, listen to its matches, and answer one question: <strong>does this sound similar?</strong></p>
+    <p>There are no right or wrong answers. Judge the sound as a whole—your personal impression is what matters.</p>
+    <h3>How ratings work</h3>
+    <p>Listen to at least three seconds of both clips to unlock a rating. You can change your answer. A “Saved” message means your rating reached the research database.</p>
+    <h3>Your contribution</h3>
+    <p>We store a random browser identifier, the recordings and model you compared, your rating, listening time, and when the comparison happened. No name or account is required. The identifier is pseudonymous; clearing browser storage creates a new one.</p>
+    <p>By rating, you agree that your contributions may be shared in a public research dataset. Public exports replace browser identifiers with research pseudonyms. They contain recording IDs and judgments, separately from the audio.</p>
+    <h3>About the music and map</h3>
+    <p>The <a href="https://zenodo.org/records/15725182" target="_blank" rel="noopener noreferrer">Expanded Natural History of Song Discography (NHS2)</a> contains 1,007 short vocal excerpts. Context labels such as “Love” and “Work” describe the recording’s context. The map uses approximate regional anchors, not recording locations.</p>
+    <p class="small-copy">World outline: <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a>, public domain. NHS2 audio is provided by its authors for research under fair use.</p>
+    <button id="forget-browser" class="quiet-button forget-button">Start a new browser identity</button><p id="forget-status" class="small-copy" role="status"></p>
+  </dialog>
+  <audio id="audio" preload="none"></audio>
+  <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>

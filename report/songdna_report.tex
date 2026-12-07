@@ -1,0 +1,209 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{balance}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={SongDNA Music Discovery from Audio and Human Similarity Ratings},
+            pdfauthor={Rounak Banik}}
+
+\begin{document}
+
+\title{SongDNA Music Discovery from Audio\\and Human Similarity Ratings}
+\author{\IEEEauthorblockN{Rounak Banik}
+\IEEEauthorblockA{University of Michigan\\
+DATASCI 507: Data Science Analytics using Python\\
+rbanik@umich.edu}}
+\maketitle
+
+
+\begin{abstract}
+
+SongDNA is an audio-based recommendation system for discovering similar music across regions and collections. I built the data preparation, feature extraction, retrieval, evaluation, and application workflow using Python and pretrained models from Hugging Face. The system compares a traditional acoustic baseline, MERT and CLAP embeddings, and fixed combinations of their similarity scores. A 200-recording NHS2 library supports discovery experiments; a separate evaluation uses 200 available CCMSim recordings and 197 human-rated pairs. CLAP has the strongest pooled agreement with overall musical similarity, with Spearman correlation 0.478, compared with 0.258 for MERT and 0.185 for the baseline. Adding a fixed 20 percent acoustic contribution improves only one of eight eligible cross-collection queries. A listening case shows disagreement between model rankings, published ratings, and my own perception. The project also delivers a web app covering all 1,007 NHS2 recordings, where visitors can contribute pairwise similarity judgments. I intend to publish these ratings for further research.
+
+\end{abstract}
+
+\begin{IEEEkeywords}
+
+music recommendation, audio embeddings, human similarity ratings, NHS2
+
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+I wanted to find unfamiliar music that resembles a recording I already enjoy, even when the language or musical tradition is different. Artist names and genre labels offer useful starting points, but may provide little guidance when exploring recordings from unfamiliar regions. SongDNA starts with the sound: given a recording, it retrieves other recordings with similar audio representations. An optional region filter encourages discovery beyond the query recording's own region.
+
+The concrete goal was to build a working recommendation system and examine whether its similarity scores agree with listeners. The project makes three contributions:
+
+\begin{itemize}
+
+\item An independently implemented recommendation pipeline, from audio preparation through acoustic features, pretrained embeddings, score fusion, and ranked listening examples.
+
+\item A descriptive comparison of the system's scores with published CCMSim human judgments, including cases where models and listeners disagree.
+
+\item A deployed NHS2 listening and rating app, with a data export workflow intended to support publication of a new collection of human similarity judgments.
+
+\end{itemize}
+
+The implementation contribution is the complete system built around existing models. MERT and CLAP retain their pretrained weights; this project does not train a new neural encoder.
+
+\section{Related Work}
+
+Traditional music information retrieval describes recordings through properties such as timbre, pitch, and rhythm. The librosa library provides Python implementations of many of these features~\cite{librosa}. Such summaries are relatively easy to inspect, although they capture only selected aspects of a recording.
+
+Recent pretrained models learn richer representations directly from audio. MERT uses self-supervised training with acoustic and musical targets to learn features useful across music understanding tasks~\cite{mert}. CLAP learns to associate audio with natural language descriptions~\cite{clap}. Both can turn a clip into an embedding, a vector of numbers that allows recordings to be compared. Their different training objectives motivate testing them separately and in combination.
+
+The closest prior work is CCMSim by Papaioannou et al.~\cite{ccmsim}, which evaluates signal-processing features and foundation models against judgments on 1,130 pairs from nine source collections. Its broader experiments report benefits from combining representations. SongDNA implements its own extraction and retrieval pipeline and evaluates a smaller subset determined by audio availability. Its handcrafted features, fixed fusion rules, and selected CLAP checkpoint differ from that study, so the results are a separate application and analysis rather than a reproduction of the full benchmark. The NHS2 app extends the project by making recommendations available for listening and collecting judgments on another corpus.
+
+\section{Method}
+
+\subsection{Data and problem formulation}
+
+The input is a query recording already in a library; the output is a ranked list of other recordings. Ranking depends on the audio. Region metadata optionally restricts the candidate pool, without entering the similarity calculation.
+
+The discovery experiments use 200 recordings selected from the Expanded Natural History of Song Discography, NHS2~\cite{nhs2}. Selection cycles through region groups after a fixed-seed shuffle, covering all 39 region labels; the first 20 recordings form a development set. NHS2 contains 1,007 short vocal excerpts with region, language, and behavioral-context metadata. The app expands the same representation recipes to the full corpus.
+
+For quantitative evaluation, I reconstructed the available rated excerpts for 200 CCMSim recordings: 51 MagnaTagATune, 51 FMA, 50 Arab-Andalusian, 37 Lyra, seven Carnatic, and four Hindustani recordings. Both recordings were available for 197 rated pairs, including 156 pairs across source collections and 41 within a collection. This is an availability-based subset of CCMSim's 1,130 pairs. The targets are overall musical similarity and recommendation-level similarity, which asks whether recordings belong together in a playlist. Aggregated human ratings lie between 0 and 1.
+
+\subsection{Audio representations}
+
+The Python pipeline uses NumPy, pandas, librosa, scikit-learn, PyTorch, and Hugging Face Transformers. Audio is decoded, averaged to mono, and resampled to 24 kHz for acoustic features and MERT, or 48 kHz for CLAP. NHS2 uses approximately ten-second excerpts, padding a shorter clip for model input. CCMSim uses the survey's specified 20-second intervals.
+
+The acoustic baseline extracts 131 features: 24 timbre descriptors from the means and standard deviations of mel-frequency cepstral coefficients (MFCCs) 1--12, 24 pitch descriptors from chroma statistics, and 83 rhythm descriptors measuring repetition in the onset-strength envelope. Each feature group is standardized over the unlabeled library and normalized to unit length. The baseline averages the three groups' cosine similarities, giving them equal weight. Scaling is fitted separately for NHS2 and CCMSim without using human ratings.
+
+MERT uses the \texttt{m-a-p/MERT-v1-95M} checkpoint~\cite{mert}. Audio enters in five-second windows. I average the final hidden states over time, average the resulting window vectors, and normalize the recording vector. The output is one 768-dimensional embedding per recording. Thus, a ten-second NHS2 clip uses two windows, and a 20-second CCMSim excerpt uses four.
+
+CLAP uses \texttt{laion/larger\_clap\_general}, a checkpoint trained on general audio, music, and speech~\cite{clapgeneral}. Its feature extractor converts each ten-second window to a log-mel spectrogram, and its audio encoder produces a 512-dimensional embedding. I normalize window embeddings, average them, and normalize the recording vector. NHS2 uses one window and CCMSim uses two. Only audio is used for retrieval; the system does not supply text prompts or lyrics.
+
+\subsection{Retrieval and score fusion}
+
+Cosine similarity compares recording vectors. Before combining methods, each query's scores are scaled to a 0--1 range using the minimum and maximum across the other eligible recordings. Region or collection filtering follows normalization. These are relative ranking scores, not probabilities of similarity.
+
+Seven methods are compared: acoustic, MERT, CLAP, two equal-weight acoustic--neural combinations, a neural mix, and a three-way hybrid. The neural mix uses 62.5\% MERT and 37.5\% CLAP. The hybrid uses 20\% acoustic, 50\% MERT, and 30\% CLAP, preserving the neural mix's relative model weights. Comparing the hybrid with the neural mix therefore tests the addition of a fixed acoustic contribution. All weights are chosen in advance, without fitting to the human ratings.
+
+\subsection{Evaluation against human judgments}
+
+I compute similarity scores from the reconstructed audio rather than reusing CCMSim's published model scores. Pooled Spearman correlation measures agreement between raw model scores and human ratings across unique pairs. It compares their ordering, so agreement does not require the numerical scales to match.
+
+For query-level evaluation, each rated pair can supply a candidate to either endpoint. Queries need at least five rated candidates and varied human ratings, leaving 14 eligible queries overall and eight across collections. Every method ranks the same judged candidates for each query. Spearman measures agreement over that list; normalized discounted cumulative gain at five (NDCG@5) measures how well recordings with higher human ratings appear near its top. NDCG uses the supplied ratings as linear gains and averages over tied predicted orders. An expected-random-ranking reference is calculated on the same candidates. Query averages give each query equal weight. Unrated candidates remain unknown, and shared recordings mean these results are descriptive rather than independent statistical tests.
+
+\subsection{NHS2 listening and rating collection}
+
+The web app applies the Python preparation pipeline to all 1,007 NHS2 recordings and precomputes three recommendations for each of seven methods under two region-filter settings. The browser interface uses JavaScript; hosted ratings are stored in a database. Model inference occurs during preparation, allowing visitors to explore the catalog without loading neural models. Visitors can search for a recording, browse an interactive map, switch methods, and listen to the query and its matches. Map markers represent approximate region anchors rather than recording locations.
+
+For each match, the interface asks, ``Does this sound similar?'' and records a Yes or No judgment after at least three seconds of playback for both clips. This playback minimum is a usability guard, not a validated attention check. Stored records preserve the shown candidate list, query and candidate IDs, model and corpus versions, rank, score, listening duration, and timestamps. A changed answer updates the existing rating; an unanswered comparison remains distinct from a negative judgment.
+
+\section{Results}
+
+\subsection{Agreement with CCMSim ratings}
+
+CLAP shows the strongest pooled agreement with overall musical similarity: Spearman correlation 0.478, compared with 0.258 for MERT and 0.185 for the acoustic baseline (Table~\ref{tab:pooled}). It also leads on the playlist target in the full and cross-collection pools. Both neural representations therefore agree more closely with the available overall-similarity judgments than this acoustic baseline.
+
+\begin{table}[!t]
+\caption{Pooled Spearman correlation with human ratings. All includes 197 pairs; Cross includes 156 pairs from different source collections. Bold values lead each column.}
+\label{tab:pooled}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Musical similarity} & \multicolumn{2}{c}{Playlist similarity}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & All & Cross & All & Cross\\
+\midrule
+Acoustic & 0.185 & 0.142 & 0.169 & 0.079\\
+MERT & 0.258 & 0.239 & 0.246 & 0.209\\
+CLAP & \textbf{0.478} & \textbf{0.420} & \textbf{0.447} & \textbf{0.406}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the eight eligible cross-collection queries, the neural mix has the highest mean musical-similarity Spearman correlation, 0.311, while CLAP has the highest NDCG@5, 0.845 (Table~\ref{tab:queries}). CLAP leads both playlist metrics. The acoustic baseline's NDCG is below the expected-random reference on both targets. Pooled and query averages answer different questions: one aggregates pairs, while the other gives each query's ranking equal weight.
+
+\begin{table}[!t]
+\caption{Mean ranking agreement over eight cross-collection queries. N5 denotes NDCG@5. Bold values lead each metric.}
+\label{tab:queries}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Musical similarity} & \multicolumn{2}{c}{Playlist similarity}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & $\rho$ & N5 & $\rho$ & N5\\
+\midrule
+Acoustic & $-0.197$ & 0.668 & $-0.218$ & 0.572\\
+MERT & 0.233 & 0.816 & 0.148 & 0.720\\
+CLAP & 0.278 & \textbf{0.845} & \textbf{0.293} & \textbf{0.816}\\
+Acoustic + MERT & $-0.047$ & 0.726 & $-0.132$ & 0.618\\
+Acoustic + CLAP & 0.131 & 0.762 & 0.116 & 0.700\\
+Neural mix & \textbf{0.311} & 0.840 & 0.236 & 0.781\\
+Hybrid 20/50/30 & 0.262 & 0.827 & 0.200 & 0.761\\
+\midrule
+Expected random & --- & 0.729 & --- & 0.665\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Effect of score fusion}
+
+Adding the fixed acoustic contribution reduces mean musical-similarity Spearman from 0.311 to 0.262 and NDCG@5 from 0.840 to 0.827 across the eight cross-collection queries. Both metrics improve on one query, tie on three, and worsen on four, giving a 12.5\% win rate (Fig.~\ref{fig:fusion}). Across all 14 eligible queries, neither metric improves: six queries tie and eight worsen. This subset does not support a benefit from the chosen acoustic weight; it does not rule out other features or fusion rules.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fusion_changes.pdf}
+\caption{Change from the neural mix to the hybrid for overall musical similarity. Positive values favor the acoustic contribution. The panels use different metric scales; query \texttt{4\_13} is the only improvement.}
+\label{fig:fusion}
+\end{figure*}
+
+\subsection{A disagreement between models and listeners}
+
+I selected query \texttt{4\_46} because it had the lowest rank agreement between MERT and CLAP among eligible cross-collection queries. Selection did not use which model best matched human ratings. For this query, MERT ranks candidate A, \texttt{2\_32}, first and CLAP ranks it seventh. CLAP ranks candidate B, \texttt{1\_13}, first, while MERT ranks it sixth. Published overall-similarity ratings favor A, 0.50 versus 0.12, but both receive the same playlist rating, 0.12.
+
+Across all eight judged candidates, MERT better matches overall musical similarity, with Spearman 0.840 versus CLAP's 0.272. CLAP better matches playlist judgments, with Spearman 0.638 versus MERT's 0.454. In my listening reflection, neither played candidate seemed a convincing match. A sounded like noise to me; B contained recognizable vocals and seemed closer to the query. My preference followed CLAP's ordering of those two candidates and differed from their overall-similarity ratings. Each pair had only one annotator, and my reflection was an individual observation rather than a blinded listening experiment. The case shows why overall resemblance, playlist suitability, and personal preference need separate interpretation.
+
+\subsection{Application deliverable and planned ratings release}
+
+The app extends the 200-recording notebook demonstration to all 1,007 NHS2 recordings and makes seven recommendation methods available for public listening. It provides a way to collect judgments directly on the discovery corpus, where the project currently lacks a pairwise similarity benchmark. The app is available at \url{https://songdna-listen.rounakbanik.chatgpt.site}.
+
+I intend to publish the contributed ratings for further research. The implemented CSV exporter replaces raw browser identifiers with research pseudonyms, excludes internal test sessions, and preserves recommendation context and unanswered comparisons. It exports recording IDs and judgments separately from the source audio. Visitors are informed that their contributions may be shared in a public research dataset. The collection and export infrastructure is complete; analysis of newly collected NHS2 judgments and publication of the ratings remain future work.
+
+\section{Discussion And Limitations}
+
+The benchmark analysis supports pretrained audio representations as practical components for this system, while showing that combining more signals does not automatically improve agreement. It also exposes a gap between a good benchmark ranking and a compelling personal recommendation. The app creates a path to examine that gap on NHS2 rather than assuming that results transfer from another corpus.
+
+The evaluation is small and uneven: audio availability determines coverage, 184 of 197 pairs have one annotator, and only eight queries support cross-collection ranking evaluation. Query lists share recordings, and NDCG covers judged candidates rather than relevance across the full library. The reported averages are descriptive, without significance claims. Region and collection labels are imperfect cultural proxies, and the short vocal excerpts limit conclusions about full songs or instrumental music. Possible overlap with encoder pretraining data has not been audited.
+
+Future app ratings will also have selection effects. Visitors choose recordings and methods, model identities are visible, and only recommended pairs are presented. A browser identifier does not verify a unique person. The binary judgments also differ from CCMSim's graded targets. A research release should document these properties, coverage, and repeated judgments so users can interpret the data appropriately. Additional annotators and more systematic pair sampling would strengthen future evaluation.
+
+\balance
+
+\section{Conclusion}
+
+SongDNA delivers a recommendation system built from audio preparation through retrieval, an analysis against CCMSim judgments, and a listening and rating app for the full NHS2 corpus. CLAP achieves pooled musical-similarity Spearman correlation 0.478, while the neural mix leads mean cross-collection ranking correlation at 0.311. Adding 20\% acoustic information helps only one of eight cross-collection queries and lowers mean agreement. These findings support the implemented system as an exploratory discovery tool while limiting claims about recommendation quality. Publishing the app's contributed ratings is the next intended contribution, providing data for further study of musical similarity on NHS2.
+
+\section*{AI Assistance}
+
+ChatGPT and Codex assisted with tutorials, code drafting, data-access scripts, debugging, validation, application development, and report preparation. I ran the notebooks and supplied the listening reflection. Numerical results come from saved computational outputs.
+
+\begin{thebibliography}{00}
+\bibitem{librosa}
+B. McFee \emph{et al.}, \textquotedblleft librosa: Audio and music signal analysis in Python,\textquotedblright\ in \emph{Proc. Python in Science Conf.}, 2015, pp. 18--25, doi: \href{https://doi.org/10.25080/Majora-7b98e3ed-003}{10.25080/Majora-7b98e3ed-003}.
+\bibitem{mert}
+Y. Li \emph{et al.}, \textquotedblleft MERT: Acoustic music understanding model with large-scale self-supervised training,\textquotedblright\ in \emph{Int. Conf. Learning Representations}, 2024. [Online]. Available: \url{https://arxiv.org/abs/2306.00107}
+\bibitem{clap}
+Y. Wu \emph{et al.}, \textquotedblleft Large-scale contrastive language-audio pretraining with feature fusion and keyword-to-caption augmentation,\textquotedblright\ \emph{arXiv:2211.06687}, 2022. [Online]. Available: \url{https://arxiv.org/abs/2211.06687}
+\bibitem{ccmsim}
+C. Papaioannou, E. Benetos, and A. Potamianos, \textquotedblleft Cross-cultural music similarity: Bridging human perception, signal processing, and foundation models,\textquotedblright\ \emph{Trans. Int. Soc. Music Information Retrieval}, vol. 9, no. 1, pp. 347--368, 2026, doi: \href{https://doi.org/10.5334/tismir.341}{10.5334/tismir.341}. Data and code: \url{https://github.com/pxaris/CCMSim}.
+\bibitem{nhs2}
+M. Bertolo \emph{et al.}, \textquotedblleft Cross-cultural music corpus: The Expanded Natural History of Song Discography,\textquotedblright\ version 5, Zenodo, 2023, doi: \href{https://doi.org/10.5281/zenodo.15725182}{10.5281/zenodo.15725182}.
+\bibitem{clapgeneral}
+LAION, \textquotedblleft larger\_clap\_general,\textquotedblright\ Hugging Face model card. Accessed: Dec. 6, 2026. [Online]. Available: \url{https://huggingface.co/laion/larger_clap_general}
+\end{thebibliography}
+
+\end{document}
+

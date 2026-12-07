@@ -1,0 +1,9 @@
+{
+  "run_id": "6816b9b6d7ce",
+  "artifact_dir": "data/cache/ccmsim_representations_6816b9b6d7ce",
+  "recordings": 200,
+  "rated_pairs": 197,
+  "score_source": "our_audio_extraction",
+  "clap_model_id": "laion/larger_clap_general",
+  "validation_status": "passed_numerical_and_basic_behavior_checks"
+}

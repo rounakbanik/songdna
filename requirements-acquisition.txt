@@ -1,0 +1,3 @@
+# Optional tool for retrieving publisher-linked YouTube excerpts.
+# FFmpeg and Node.js are also required by fetch_ccmsim_lyra_clips.py.
+yt-dlp[default]==2026.12.6

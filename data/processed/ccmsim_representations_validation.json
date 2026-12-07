@@ -1,0 +1,18 @@
+{
+  "status": "passed_numerical_and_basic_behavior_checks",
+  "recordings": 200,
+  "rated_pairs": 197,
+  "embedding_dimensions": {
+    "MERT": 768,
+    "CLAP": 512
+  },
+  "clap_controls": {
+    "query": 1.0,
+    "half_volume": 0.9936442375183105,
+    "silence": 0.19046956300735474,
+    "tone": 0.32143834233283997,
+    "noise": 0.1077396497130394
+  },
+  "clap_off_diagonal_median": 0.3664102256298065,
+  "human_agreement_evaluated": false
+}

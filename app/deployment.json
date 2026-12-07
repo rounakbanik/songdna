@@ -1,0 +1,41 @@
+{
+  "url": "https://songdna-listen.rounakbanik.chatgpt.site",
+  "hosting": "Sites",
+  "access": "public",
+  "project_id": "appgprj_6b15ec36dfa08191b00f561dfd5cd2b9",
+  "version_id": "appgprj_6b15ec36dfa08191b00f561dfd5cd2b9~appgver_1dec326d90cc8191ac56c6b04b2aa7e7",
+  "deployment_id": "appgdep_6b15edefe7748191a08c6f8e8aca0f1f",
+  "source_commit": "1203aa9dd90ed9e7637717279170cf5fde360000",
+  "published_at_utc": "2026-12-06T23:21:45.082246+00:00",
+  "corpus_version": "nhs2-v5-1d2c327cb52f05dd",
+  "model_versions": {
+    "hybrid": "f1cc7f90b9419a24",
+    "acoustic": "6515e82905b57656",
+    "mert": "6e0b34d4aef76db7",
+    "clap": "ab639828300d98ce",
+    "acoustic_mert": "1fdc8f2b05d18df7",
+    "acoustic_clap": "4df5cfe702bddb7a",
+    "neural_mix": "e1b1d6a2f77476dd"
+  },
+  "recordings": 1007,
+  "regions": 39,
+  "default_model": "hybrid",
+  "database_binding": "DB",
+  "database_tables": [
+    "participants",
+    "presentations",
+    "ratings"
+  ],
+  "qa_participant_consent_tag": "internal-qa-v1",
+  "qa_excluded_from_research_exports": true,
+  "verification": {
+    "anonymous_access": true,
+    "hosted_audio_playback": true,
+    "catalog_recordings": 1007,
+    "interactive_map_markers": 4,
+    "hosted_rating_save_and_edit": true,
+    "browser_rating_saved": true,
+    "qa_excluded_from_research_exports": true,
+    "api_and_export_tests_passed": 8
+  }
+}

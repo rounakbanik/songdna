@@ -1,0 +1,7 @@
+{
+  "clap_id": "342f5f2ba8b7",
+  "artifact_dir": "data/cache/clap_342f5f2ba8b7",
+  "model_id": "laion/larger_clap_general",
+  "model_revision": "ada0c23a36c4e8582805bb38fec3905903f18b41",
+  "validation_status": "passed_basic_behavior_checks"
+}

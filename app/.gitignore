@@ -1,0 +1,14 @@
+.cache/
+.local/
+dist/
+exports/
+node_modules/
+.venv/
+.sites-source/
+.wrangler/
+.dev.vars
+public/audio/
+public/data/catalog.json
+public/data/recommendations/
+__pycache__/
+*.pyc
